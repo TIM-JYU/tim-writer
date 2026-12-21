@@ -1,0 +1,306 @@
+# TIM Writer – projektin lähtödokumentti {id="xKqGruBYB7U3"}
+
+**Tila:** alustava suunnitelma / MVP  
+**Tarkoitus:** määritellä Dockerilla ja OpenCodella toteutettava ympäristö, jolla TIM-käyttäjä voi tuottaa ja muokata TIM-sisältöä luonnollisella kielellä.
+
+
+**Projektin ydinkuvaus:** TIM Writer on paikallisesti toimiva, Dockerilla rajattu OpenCode-ympäristö, joka auttaa käyttäjää kirjoittamaan ja muokkaamaan TIM-sisältöä luonnollisella kielellä. TIMin ZIP-siirto ja `tim_sync.py` hoitavat sisällön siirron käyttäjän koneen ja TIM-palvelimen välillä. Käyttäjä säilyttää päätösvallan synkronoinnista ja julkaisemisesta.
+
+#- {id="D7UNKWiU2qec"}
+
+## 1. Tavoite {id="d699IAm8Q4mL"}
+
+TIM Writer on käyttäjän omalla tietokoneella toimiva tekoälyavusteinen kirjoitusympäristö. Sen avulla käyttäjä voi pyytää OpenCode-agenttia esimerkiksi:
+
+- kirjoittamaan uuden oppimateriaalin annetuista aiheista;
+- selkeyttämään tai laajentamaan olemassa olevaa tekstiä;
+- lisäämään otsikoita, väliotsikoita, esimerkkejä ja yhteenvetoja;
+- laatimaan TIM-tehtäviä, kuten monivalintoja ja muita harjoituksia;
+- korjaamaan kieltä ja parantamaan tekstin rakennetta;
+- tarkistamaan, että tuotettu sisältö noudattaa TIM:n syntaksia.
+
+Käyttäjän ei tarvitse osata TIM:n kaikkia merkintätapoja. Hän kertoo tavallisella kielellä, mitä haluaa saada aikaan. Agentti tuottaa ja muokkaa paikallisia TIM-tiedostoja.
+
+Ensimmäinen toteutus käyttää OpenCoden omaa keskustelukäyttöliittymää. Erillistä TIM-käyttöliittymää ei tässä vaiheessa rakenneta.
+
+#- {id="FCbGBYt5s7wO"}
+
+## 2. Perusperiaate ja työnkulku {id="gSpyvDcVoOqU"}
+
+TIM Writer ei kirjoita suoraan TIM-palvelimeen. Sisältöä muokataan paikallisessa työhakemistossa, joka on saatu TIMin ZIP-siirtotoiminnolla.
+
+Suunniteltu työnkulku:
+
+1. Käyttäjä avaa TIMissä haluamansa hakemiston Manage-sivun.
+2. Käyttäjä luo hakemistosta ZIP-paketin ja valitsee **Pakkaa Python-skripti / Pack python script**.
+3. Käyttäjä purkaa ZIP-paketin omalle koneelleen.
+4. Käyttäjä käynnistää TIM Writerin ja valitsee puretun työhakemiston.
+5. OpenCode käynnistyy tässä hakemistossa.
+6. Käyttäjä antaa agentille kirjoitus- tai muokkauspyyntöjä.
+7. Käyttäjä tarkistaa muutokset paikallisesti.
+8. Käyttäjä synkronoi muutokset TIMiin itse suorittamalla paikallisen `tim_sync.py`-skriptin.
+9. Käyttäjä tarkistaa TIMissä synkronoinnin yhteenvedon, mahdolliset varoitukset, TODO-merkinnät ja konfliktit.
+
+**Tärkeä rajaus:** agentti ei tee Push-, Pull- eikä muuta TIM-synkronointia automaattisesti. Synkronointi on käyttäjän tietoinen erillinen toimenpide.
+
+#- {id="wnKQgHCYJszQ"}
+
+## 3. TIMin ZIP-siirron hyödyntäminen {id="lMz8IMWIRwwg"}
+
+TIM Writer käyttää TIMin olemassa olevaa ZIP-siirtoa ja sen mukana toimitettavaa `tim_sync.py`-skriptiä. Emme toteuta omaa rinnakkaista synkronointimekanismia.
+
+TIMin ZIP-siirron dokumentaation mukaan:
+
+- ZIP sisältää hakemistorakenteen, dokumenttien tekstisisällön ja siirron metatietoja.
+- Dokumenttien tekstit ovat UTF-8-muodossa.
+- ZIPiin voi sisällyttää ladattuja tiedostoja, joihin dokumentit viittaavat.
+- Dokumenttien kappaletunnisteet ja ZIPin hakemistorakenne pitää säilyttää paikallisen muokkauksen aikana.
+- Uudet kappaleet saavat TIM-tunnisteet synkronoinnissa.
+- TIMin antamia ID-numeroita ei pidä poistaa eikä itse keksiä.
+- `tim_sync.py` hakee synkronoinnin jälkeen uuden ZIPin ja purkaa sen paikalliseen hakemistoon.
+- Skripti tallentaa yhteystietoja ja käyttää käyttöjärjestelmän avainnippua dokumentaation kuvaamalla tavalla.
+- Ensimmäisellä käyttökerralla tarvitaan hakemistoon rajattu TIM API-avain ja sen PIN.
+- `--setup` käynnistää asetusten kyselyn uudelleen.
+- `--pull` hakee ensin TIMin muutokset paikalliseen työhakemistoon.
+
+Tarkat ja kulloinkin voimassa olevat käyttöohjeet ovat TIMin omassa dokumentissa:
+
+- [Hakemiston siirtäminen ZIP-tiedostolla](https://tim.jyu.fi/print/tim/ohjeita/zip-siirto?file_type=md&template_doc_id=134959)
+
+Tämä projektidokumentti ei korvaa TIMin ZIP-siirron käyttöohjetta. Jos synkronoinnin yksityiskohdissa on ristiriitaa, noudatetaan TIMin ajantasaista ohjetta.
+
+#- {id="4Xs5t4CdOkOX"}
+
+### 3.1 Synkronoinnin turvallinen käyttö {id="3C0wvID8XJOr"}
+
+TIM API-avain on rajattava vain siihen hakemistoon, jota käyttäjä haluaa käsitellä, tai sen välttämättömään ylähakemistoon. Avainta ja PIN-koodia ei saa kirjoittaa OpenCoden keskusteluun, `AGENTS.md`-tiedostoon, projektin asetuksiin tai dokumentteihin.
+
+Ensimmäisessä toteutuksessa:
+
+- `tim_sync.py` suoritetaan käyttäjän omalla koneella, ei OpenCode-kontissa.
+- OpenCode-agentille ei anneta API-avainta, PIN-koodia eikä pääsyä käyttöjärjestelmän avainnippuun.
+- Agentti ei suorita `tim_sync.py`-skriptiä eikä tee TIMiin verkkokirjoituksia.
+- Käyttäjä käynnistää synkronoinnin itse paikallisesta komentorivistä.
+- Käyttäjä tarkistaa synkronoinnin tuloksen ennen työn jatkamista.
+
+Tämä erottaa sisällön muokkauksen ja sen julkaisemisen toisistaan.
+
+#- {id="Oe2oSOX5VnQi"}
+
+## 4. Arkkitehtuuri {id="Gy9ZzjsmG4Ay"}
+
+Ensimmäisen version osat:
+
+1. **OpenCode** – keskustelukäyttöliittymä ja agentin suoritusympäristö.
+2. **Docker** – OpenCoden ja sen tarvitsemien työkalujen paketoitu ympäristö.
+3. **Paikallinen TIM-työhakemisto** – käyttäjän ZIPistä purkama sisältö.
+4. **TIM-kirjoitusohjeet** – Markdown-muotoiset ohjeet ja esimerkit.
+5. **TIMin `tim_sync.py`** – käyttäjän koneella toimiva synkronointityökalu.
+
+Periaatteellinen hakemistorakenne:
+
+```text {id="srEkKIHPDX7d"}
+tim-writer/
+├── compose.yaml
+├── Dockerfile
+├── opencode.json
+├── AGENTS.md
+├── README.md
+├── start.ps1
+├── start.sh
+├── docs/
+│   ├── overview.md
+│   ├── document-structure.md
+│   ├── headings-and-text.md
+│   ├── macros.md
+│   ├── mathematics.md
+│   ├── images-and-files.md
+│   ├── task-types/
+│   └── examples/
+└── workspace/                 # käyttäjän TIM-ZIPistä purkama hakemisto
+```
+
+#- {id="IAw6b6rlzNQC"}
+Tarkka rakenne voidaan muuttaa toteutuksen aikana. Käyttäjän TIM-sisältöä ei kopioida Docker-kuvaan, vaan työhakemisto liitetään konttiin erillisenä hakemistona.
+
+#- {id="L4OCT91aL7lM"}
+
+### 4.1 Lähdekoodin käyttö {id="Y2IW1PpQqVxm"}
+
+TIMin lähdekoodi voi auttaa agenttia selvittämään ominaisuuksien todellista toimintaa ja tehtävätyyppien toteutusta. Sitä ei kuitenkaan tarvita tavalliseen kirjoitustyöhön.
+
+Mahdollinen lisäominaisuus:
+
+- käyttäjä pyytää agenttia tutkimaan jotakin TIMin ominaisuutta;
+- agentti voi tällöin hakea TIMin julkisen Git-repositorion erilliseen viitehakemistoon;
+- lähdekoodi liitetään agentille vain luku -oikeuksin;
+- lähdekoodin lataaminen ja päivittäminen ei ole automaattinen osa tavallista kirjoitustyötä.
+
+Repositorion osoite, käytettävä haara ja päivityskäytäntö vahvistetaan toteutusvaiheessa. Agentin ei pidä arvata, mikä haara vastaa tuotantoversiota.
+
+#- {id="fs0aUkJe4UdE"}
+
+## 5. TIM-kirjoittajan tietopohja {id="Rmr4S3tSa8lh"}
+
+Agentin tärkein erityisosaaminen on TIM-sisällön tuottaminen oikein. Pelkkä yleinen Markdown-osaaminen ei riitä.
+
+Tietopohja rakennetaan paikallisista Markdown-ohjeista ja esimerkeistä. Näin keskeiset ohjeet ovat käytettävissä ilman verkkoyhteyttä ja kaikilla käyttäjillä on sama lähtötaso.
+
+Suositeltu sisältö:
+
+- TIM-dokumentin yleinen rakenne;
+- otsikot, kappaleet ja tekstin muotoilu;
+- TIM-makrot ja asetuskappaleet;
+- matematiikka ja kaavat;
+- kuvat, liitetiedostot ja niiden polut;
+- taulukot;
+- tehtävätyypit ja niiden asetukset;
+- automaattisesti tarkistettavat tehtävät;
+- lohkojen viittaukset ja tunnisteet;
+- esimerkkidokumentit ja yleiset virhetilanteet.
+
+Verkkodokumentaatiota voidaan käyttää täydentävänä lähteenä, kun paikallisista ohjeista ei löydy vastausta. Agentin pitää erottaa toisistaan dokumentoitu tieto, lähdekoodista varmistettu tieto ja epävarma oletus. Se ei saa keksiä TIM-makroja tai tehtäväsyntaksia.
+
+Ohjeiden ylläpidon ensisijainen paikka päätetään myöhemmin. Mahdollinen ratkaisu on pitää kirjoittajan ohjeet TIMissä ja toimittaa ne käyttäjille TIMin ZIP-siirron avulla. Tällöin ohjeiden päivitys ei edellytä uuden Docker-kuvan rakentamista.
+
+#- {id="FSP9QGXSK9LK"}
+
+## 6. Agentin toimintatavat {id="j11zTK0gbVqT"}
+
+Agentin oletusrooli on TIM-sisällöntuottaja ja tekstin muokkaaja, ei ohjelmistokehittäjä.
+
+Agentin tulee:
+
+1. Selvittää ensin, mitä käyttäjä haluaa tuottaa tai muuttaa.
+2. Tutkia tarvittaessa olemassa oleva dokumentti ja sen rakenne.
+3. Lukea tehtävään liittyvät TIM-ohjeet ennen erikoissyntaksin tuottamista.
+4. Säilyttää olemassa olevat TIM-lohkotunnisteet ja viittaukset.
+5. Tehdä mahdollisimman rajattuja muutoksia.
+6. Välttää käyttäjän pyytämättömiä uudelleenkirjoituksia ja laajoja rakennemuutoksia.
+7. Kysyä, jos pyyntö tai sisällön tarkoitus on epäselvä.
+8. Ilmoittaa, mitä tiedostoja se muutti ja mitä jäi tekemättä.
+9. Tunnistaa kohdat, joiden TIM-syntaksia se ei pystynyt varmistamaan.
+10. Suositella käyttäjälle muutosten tarkistamista TIMissä.
+
+Agentti ei saa:
+
+- poistaa TIMin antamia lohko-ID-tunnisteita;
+- keksiä itse TIM-tunnisteita;
+- muuttaa synkronointimetatietoja tarpeettomasti;
+- poistaa dokumentteja tai tiedostoja ilman nimenomaista pyyntöä;
+- tehdä TIM-synkronointia tai julkaista muutoksia automaattisesti;
+- suorittaa käyttäjän pyytämättömiä Git push-, julkaisu- tai palvelintoimintoja.
+
+#- {id="PLhvK7AeQ1Ra"}
+
+## 7. Turvallisuusmalli {id="5Vy3GiF0fFCr"}
+
+Dockerin tarkoitus on rajata agentin pääsyä käyttäjän koneeseen. Kontin sisään liitetään vain se hakemisto, jota agentin on tarkoitus käsitellä, sekä tarvittavat kirjoitusohjeet.
+
+Tavoiteltavat rajaukset:
+
+- kontissa ei ole pääsyä käyttäjän koko kotihakemistoon;
+- SSH-avaimia, selaimen profiilia tai käyttöjärjestelmän avainnippua ei liitetä konttiin;
+- Docker-socketia ei liitetä konttiin;
+- kontti ei toimi root-käyttäjänä;
+- käyttäjän TIM-työhakemisto on ainoa kirjoitettava projektihakemisto;
+- viiteaineisto ja kirjoitusohjeet ovat agentille vain luettavia;
+- verkkoyhteydet pidetään mahdollisimman rajattuina toteutuksen tarpeiden mukaan;
+- agentin tekemät tiedostomuutokset tarkistetaan ennen synkronointia.
+
+Docker-eristys ei yksin takaa täydellistä turvallisuutta. Kontissa suoritettava koodi voi käyttää niitä tiedostoja, verkko-oikeuksia ja työkaluja, jotka kontille on annettu. Siksi käyttöoikeudet ja liitetyt hakemistot on suunniteltava huolellisesti.
+
+OpenCoden omat hyväksyntä- ja käyttöoikeusasetukset täydentävät Docker-eristystä. Niitä ei käsitellä sen korvikkeena.
+
+#- {id="D0jClohk22f0"}
+
+## 8. Käyttökokemus {id="pHnBBFa0IgHV"}
+
+Käyttäjän ei pitäisi joutua tuntemaan Dockerin tai OpenCoden teknisiä yksityiskohtia.
+
+Tavoiteltu käyttöönotto:
+
+1. Asenna Docker Desktop (Windows) tai Docker Engine (Linux).
+2. Lataa ja pura TIM Writer -paketti.
+3. Luo TIMissä ZIP valitsemalla Python-skriptin pakkaaminen.
+4. Pura ZIP paikalliseen työhakemistoon.
+5. Käynnistä TIM Writer käynnistysskriptillä.
+6. Anna tarvittavan AI-palvelun tunnistetiedot OpenCoden tukemalla tavalla.
+7. Aloita kirjoittaminen luonnollisella kielellä.
+
+Esimerkkejä pyynnöistä:
+
+- "Tee tästä tekstistä selkeämpi lukion opiskelijoille."
+- "Kirjoita tähän alkuun johdanto, jossa selität asian arkisen esimerkin avulla."
+- "Lisää kolme eritasoista harjoitustehtävää."
+- "Tee tästä viiden kysymyksen monivalintatehtävä."
+- "Tarkista, että TIM-merkinnät ovat oikein. Älä muuta sisältöä muuten."
+- "Ehdota rakennetta tälle materiaalille, mutta älä vielä muokkaa tiedostoja."
+
+#- {id="XdwNXZe6w6TJ"}
+
+## 9. MVP:n rajaus {id="LBoJIYZUhuaM"}
+
+Ensimmäisen version pitää ratkaista yksi asia hyvin: käyttäjä pystyy avaamaan oman TIM-hakemistonsa OpenCodessa ja tuottamaan siellä toimivaa TIM-sisältöä.
+
+MVP sisältää:
+
+- Docker-pohjaisen OpenCode-ympäristön;
+- Windows-käynnistyksen ja mahdollisuuksien mukaan Linux-käynnistyksen;
+- käyttäjän paikallisen TIM-työhakemiston liittämisen;
+- TIM-kirjoittajan `AGENTS.md`-ohjeen;
+- pienen mutta oikeisiin TIM-esimerkkeihin perustuvan Markdown-tietopohjan;
+- selkeät turvallisuusrajaukset;
+- käyttöohjeen ja esimerkkipyyntöjä.
+
+MVP ei sisällä:
+
+- omaa graafista käyttöliittymää;
+- automaattista TIMiin synkronointia;
+- automaattista julkaisemista;
+- pakollista TIMin lähdekoodin lataamista;
+- kaikkien TIM-tehtävätyyppien täydellistä dokumentointia;
+- käyttäjän puolesta tehtäviä API-avain- tai PIN-toimintoja.
+
+#- {id="CQgPUFDreJLK"}
+
+## 10. Testaus ja hyväksymiskriteerit {id="TEhC1oA0nuM4"}
+
+Ensimmäinen versio voidaan hyväksyä kokeiluun, kun:
+
+1. Käyttäjä saa ympäristön käyntiin mukana tulevilla ohjeilla.
+2. OpenCode näkee vain sille tarkoitetun paikallisen työhakemiston ja viiteaineiston.
+3. Agentti osaa lukea olemassa olevaa TIM-dokumenttia.
+4. Agentti pystyy lisäämään ja muokkaamaan tavallista tekstiä säilyttäen TIMin lohkotunnisteet.
+5. Agentti pystyy tuottamaan ainakin muutaman valitun tehtävätyypin dokumentoidulla syntaksilla.
+6. Käyttäjä pystyy tarkistamaan muutokset ennen synkronointia.
+7. Käyttäjä pystyy suorittamaan `tim_sync.py`:n omalla koneellaan ja tarkistamaan synkronoinnin tuloksen.
+8. Virhetilanteissa agentti ei yritä ratkaista ongelmaa poistamalla tunnisteita, pakottamalla synkronointia tai ohittamalla konflikteja.
+
+Testaukseen käytetään erillistä testihakemistoa, ei suoraan tuotannossa olevaa kurssia.
+
+#- {id="zUssN6q6DWdo"}
+
+## 11. Avoimet päätökset {id="yjfkN1LNTjem"}
+
+Seuraavat asiat ratkaistaan toteutuksen yhteydessä:
+
+- Tuetaanko heti Windowsia ja Linuxia vai aloitetaanko Windowsista?
+- Missä TIM-kirjoittajan Markdown-ohjeita ylläpidetään?
+- Mikä on ohjeiden ZIP-paketin ja päivityksen tarkka toimintatapa?
+- Mitkä TIM-tehtävätyypit otetaan ensimmäiseen testiin?
+- Mistä saadaan luvalliset ja edustavat esimerkkidokumentit?
+- Mikä AI-palvelu tai mallivalikoima käyttäjille tarjotaan?
+- Käytetäänkö valmista OpenCode-Docker-kuvaa vai rakennetaanko oma kuva?
+- Millä tavalla verkkoyhteydet ja OpenCoden työkalujen käyttö rajataan käytännössä?
+
+Näitä ei pidä ratkaista arvaamalla. Erityisesti Dockerin ja OpenCoden käyttöoikeusasetukset tarkistetaan valitun OpenCode-version dokumentaatiosta ennen jakelupaketin julkaisemista.
+
+#- {id="Z1Q8J1eFMhYS"}
+
+## 12. Lähteet {id="7VZIV7lzAWZV"}
+
+- TIM: [Hakemiston siirtäminen ZIP-tiedostolla](https://tim.jyu.fi/print/tim/ohjeita/zip-siirto?file_type=md&template_doc_id=134959)
+- TIMin ZIP-synkronoinnin toteutukseen liittyvä GitHub-projekti: [TIM-JYU/timsync](https://github.com/jyu-di/timsync)
+- OpenCode: [Dokumentaatio](https://opencode.ai/docs/)
+- OpenCode: [GitHub-repositorio](https://github.com/anomalyco/opencode)
