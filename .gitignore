@@ -1,0 +1,6 @@
+.env
+data/
+config/
+docs/
+compose.yaml
+*.repo-backup

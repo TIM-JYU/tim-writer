@@ -8,7 +8,7 @@
 
 #- {id="D7UNKWiU2qec"}
 
-## 1. Tavoite {id="d699IAm8Q4mL"}
+## Tavoite {id="d699IAm8Q4mL"}
 
 TIM Writer on käyttäjän omalla tietokoneella toimiva tekoälyavusteinen kirjoitusympäristö. Sen avulla käyttäjä voi pyytää OpenCode-agenttia esimerkiksi:
 
@@ -25,7 +25,7 @@ Ensimmäinen toteutus käyttää OpenCoden omaa keskustelukäyttöliittymää. E
 
 #- {id="FCbGBYt5s7wO"}
 
-## 2. Perusperiaate ja työnkulku {id="gSpyvDcVoOqU"}
+## Perusperiaate ja työnkulku {id="gSpyvDcVoOqU"}
 
 TIM Writer ei kirjoita suoraan TIM-palvelimeen. Sisältöä muokataan paikallisessa työhakemistossa, joka on saatu TIMin ZIP-siirtotoiminnolla.
 
@@ -45,7 +45,7 @@ Suunniteltu työnkulku:
 
 #- {id="wnKQgHCYJszQ"}
 
-## 3. TIMin ZIP-siirron hyödyntäminen {id="lMz8IMWIRwwg"}
+## TIMin ZIP-siirron hyödyntäminen {id="lMz8IMWIRwwg"}
 
 TIM Writer käyttää TIMin olemassa olevaa ZIP-siirtoa ja sen mukana toimitettavaa `tim_sync.py`-skriptiä. Emme toteuta omaa rinnakkaista synkronointimekanismia.
 
@@ -71,7 +71,7 @@ Tämä projektidokumentti ei korvaa TIMin ZIP-siirron käyttöohjetta. Jos synkr
 
 #- {id="4Xs5t4CdOkOX"}
 
-### 3.1 Synkronoinnin turvallinen käyttö {id="3C0wvID8XJOr"}
+### Synkronoinnin turvallinen käyttö {id="3C0wvID8XJOr"}
 
 TIM API-avain on rajattava vain siihen hakemistoon, jota käyttäjä haluaa käsitellä, tai sen välttämättömään ylähakemistoon. Avainta ja PIN-koodia ei saa kirjoittaa OpenCoden keskusteluun, `AGENTS.md`-tiedostoon, projektin asetuksiin tai dokumentteihin.
 
@@ -87,7 +87,7 @@ Tämä erottaa sisällön muokkauksen ja sen julkaisemisen toisistaan.
 
 #- {id="Oe2oSOX5VnQi"}
 
-## 4. Arkkitehtuuri {id="Gy9ZzjsmG4Ay"}
+## Arkkitehtuuri {id="Gy9ZzjsmG4Ay"}
 
 Ensimmäisen version osat:
 
@@ -125,7 +125,7 @@ Tarkka rakenne voidaan muuttaa toteutuksen aikana. Käyttäjän TIM-sisältöä 
 
 #- {id="L4OCT91aL7lM"}
 
-### 4.1 Lähdekoodin käyttö {id="Y2IW1PpQqVxm"}
+### Lähdekoodin käyttö {id="Y2IW1PpQqVxm"}
 
 TIMin lähdekoodi voi auttaa agenttia selvittämään ominaisuuksien todellista toimintaa ja tehtävätyyppien toteutusta. Sitä ei kuitenkaan tarvita tavalliseen kirjoitustyöhön.
 
@@ -140,7 +140,7 @@ Repositorion osoite, käytettävä haara ja päivityskäytäntö vahvistetaan to
 
 #- {id="fs0aUkJe4UdE"}
 
-## 5. TIM-kirjoittajan tietopohja {id="Rmr4S3tSa8lh"}
+## TIM-kirjoittajan tietopohja {id="Rmr4S3tSa8lh"}
 
 Agentin tärkein erityisosaaminen on TIM-sisällön tuottaminen oikein. Pelkkä yleinen Markdown-osaaminen ei riitä.
 
@@ -165,7 +165,7 @@ Ohjeiden ylläpidon ensisijainen paikka päätetään myöhemmin. Mahdollinen ra
 
 #- {id="FSP9QGXSK9LK"}
 
-## 6. Agentin toimintatavat {id="j11zTK0gbVqT"}
+## Agentin toimintatavat {id="j11zTK0gbVqT"}
 
 Agentin oletusrooli on TIM-sisällöntuottaja ja tekstin muokkaaja, ei ohjelmistokehittäjä.
 
@@ -193,7 +193,7 @@ Agentti ei saa:
 
 #- {id="PLhvK7AeQ1Ra"}
 
-## 7. Turvallisuusmalli {id="5Vy3GiF0fFCr"}
+## Turvallisuusmalli {id="5Vy3GiF0fFCr"}
 
 Dockerin tarkoitus on rajata agentin pääsyä käyttäjän koneeseen. Kontin sisään liitetään vain se hakemisto, jota agentin on tarkoitus käsitellä, sekä tarvittavat kirjoitusohjeet.
 
@@ -214,7 +214,7 @@ OpenCoden omat hyväksyntä- ja käyttöoikeusasetukset täydentävät Docker-er
 
 #- {id="D0jClohk22f0"}
 
-## 8. Käyttökokemus {id="pHnBBFa0IgHV"}
+## Käyttökokemus {id="pHnBBFa0IgHV"}
 
 Käyttäjän ei pitäisi joutua tuntemaan Dockerin tai OpenCoden teknisiä yksityiskohtia.
 
@@ -239,7 +239,7 @@ Esimerkkejä pyynnöistä:
 
 #- {id="XdwNXZe6w6TJ"}
 
-## 9. MVP:n rajaus {id="LBoJIYZUhuaM"}
+## MVP:n rajaus {id="LBoJIYZUhuaM"}
 
 Ensimmäisen version pitää ratkaista yksi asia hyvin: käyttäjä pystyy avaamaan oman TIM-hakemistonsa OpenCodessa ja tuottamaan siellä toimivaa TIM-sisältöä.
 
@@ -264,7 +264,7 @@ MVP ei sisällä:
 
 #- {id="CQgPUFDreJLK"}
 
-## 10. Testaus ja hyväksymiskriteerit {id="TEhC1oA0nuM4"}
+## Testaus ja hyväksymiskriteerit {id="TEhC1oA0nuM4"}
 
 Ensimmäinen versio voidaan hyväksyä kokeiluun, kun:
 
@@ -281,7 +281,7 @@ Testaukseen käytetään erillistä testihakemistoa, ei suoraan tuotannossa olev
 
 #- {id="zUssN6q6DWdo"}
 
-## 11. Avoimet päätökset {id="yjfkN1LNTjem"}
+## Avoimet päätökset {id="yjfkN1LNTjem"}
 
 Seuraavat asiat ratkaistaan toteutuksen yhteydessä:
 
@@ -296,11 +296,63 @@ Seuraavat asiat ratkaistaan toteutuksen yhteydessä:
 
 Näitä ei pidä ratkaista arvaamalla. Erityisesti Dockerin ja OpenCoden käyttöoikeusasetukset tarkistetaan valitun OpenCode-version dokumentaatiosta ennen jakelupaketin julkaisemista.
 
+#-
+
+## Tekoälyllä dokumentin muokkaaminen
+
+Tässä luvussa kuvataan, miten käyttäjä voi muuttaa TIM-dokumenttia luonnollisella kielellä. Muokkaus kohdistuu aina paikallisessa työhakemistossa olevaan tiedostoon. Agentti ei kirjoita TIM-palvelimeen eikä suorita synkronointia.
+
+Tyypillisiä muokkaustapoja:
+
+- koko dokumentin arvioiminen ilman muutoksia: agentti lukee tekstin ja kertoo havaintonsa;
+- yhden kappaleen tai osion muokkaaminen;
+- uuden osion tai väliotsikon lisääminen;
+- tekstin tiivistäminen, selkeyttäminen tai laajentaminen;
+- kielenhuolto ja rakenteen parantaminen;
+- esimerkkien ja harjoitustehtävien lisääminen;
+- rakenteen uudelleenjärjestely käyttäjän luvalla;
+- TIM-syntaksin ja lohkotunnisteiden tarkistaminen.
+
+Jokainen muutos kohdistuu siihen tiedostoon ja lohkoon, jonka käyttäjä nimeää. Jos kohde on epäselvä, agentti kysyy ennen muutosta.
+
+#-
+
+### Pyynnön muotoilu
+
+Hyvä pyyntö kertoo:
+
+1. mitä tiedostoa muutos koskee;
+2. mihin kohtaan muutos tulee;
+3. mitä pitää saada aikaan;
+4. mitä ei saa muuttaa.
+
+Esimerkkejä:
+
+- "Muokkaa tiedoston `kurssi.md` kappaletta, jossa käsitellään solua. Tee siitä selkeämpi, mutta älä muuta muita osioita."
+- "Lisää luvun 'TIMin ZIP-siirron hyödyntäminen' loppuun lyhyt yhteenveto ja kaksi esimerkkiä. Säilytä kaikki olemassa olevat lohkotunnisteet."
+- "Korjaa kielioppi koko dokumentista. Älä muuta sisältöä tai rakennetta."
+- "Tarkista, että tehtävien TIM-merkinnät ovat oikein. Jos et ole varma syntaksista, kerro se äläkä muuta tehtävää."
+
+#-
+
+### Muutosten tarkistaminen
+
+Agentti kertoo lopuksi, mitä tiedostoja se muutti ja mitä jäi epävarmaksi. Käyttäjä tarkistaa muutokset ennen synkronointia:
+
+- vertaa tiedostoa aiempaan versioon tai varmuuskopioon;
+- avaa dokumentin TIMissä ja katsoo esikatselun;
+- tarkistaa, että lohkotunnisteet ja `#-`-erottelurivit ovat ennallaan;
+- tarkistaa tehtävien asetukset TIMin omasta näkymästä.
+
+Vasta tämän jälkeen käyttäjä suorittaa `tim_sync.py`:n itse. Jos synkronoinnin yhteenvedossa näkyy odottamattomia muutoksia, käyttäjä voi palauttaa tiedoston aiemmasta versiosta ennen uutta synkronointia.
+
+Agentti ei poista lohkoja tai tiedostoja ilman nimenomaista pyyntöä, ei keksi tunnisteita eikä muuta synkronointimetatietoja tarpeettomasti.
+
 #- {id="Z1Q8J1eFMhYS"}
 
-## 12. Lähteet {id="7VZIV7lzAWZV"}
+## Lähteet {id="7VZIV7lzAWZV"}
 
 - TIM: [Hakemiston siirtäminen ZIP-tiedostolla](https://tim.jyu.fi/print/tim/ohjeita/zip-siirto?file_type=md&template_doc_id=134959)
 - TIMin ZIP-synkronoinnin toteutukseen liittyvä GitHub-projekti: [TIM-JYU/timsync](https://github.com/jyu-di/timsync)
-- OpenCode: [Dokumentaatio](https://opencode.ai/docs/)
-- OpenCode: [GitHub-repositorio](https://github.com/anomalyco/opencode)
+- **OpenCode**: [Dokumentaatio](https://opencode.ai/docs/)
+- **OpenCode**: [GitHub-repositorio](https://github.com/anomalyco/opencode)
