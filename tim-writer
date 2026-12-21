@@ -348,6 +348,50 @@ Vasta tämän jälkeen käyttäjä suorittaa `tim_sync.py`:n itse. Jos synkronoi
 
 Agentti ei poista lohkoja tai tiedostoja ilman nimenomaista pyyntöä, ei keksi tunnisteita eikä muuta synkronointimetatietoja tarpeettomasti.
 
+#-
+
+## Gemini Heliumin käyttöönotto OpenCodessa
+
+OpenCode tukee Googlen Gemini-malleja (kuten `google/gemini-helium`) joko **Gemini API -avaimella** tai **Google AI Ultra** -tilauksella. Alla kuvataan molemmat tavat OpenCoden V2-dokumentaation mukaisesti.
+
+#-
+
+### API-avaimen luominen Google AI Studiossa
+
+1. Avaa [Google AI Studio](https://aistudio.google.com/apikey) ja kirjaudu Google-tililläsi.
+2. Luo uusi API-avain (tarvittaessa valitse tai luo Google Cloud -projekti).
+3. Kopioi avain talteen turvalliseen paikkaan.
+
+Älä koskaan liitä API-avainta OpenCoden keskusteluun, `AGENTS.md`-tiedostoon, TIM-dokumentteihin tai versionhallintaan. Jos tarvitset Googlen maksullisen palvelun tietosuojakäytäntöjä, varmista projektin laskutus Google AI Studiossa; maksuttomalla tasolla ja Google AI Ultra -kirjautumisella Googlen maksuttomien palveluiden ehdot sallivat syötteiden ja vastausten käytön mallien kehittämiseen.
+
+#-
+
+### Mallin yhdistäminen ja valinta OpenCodessa
+
+1. Käynnistä OpenCode ja aja komentokehotteessa komento `/connect`.
+2. Valitse palveluntarjoajaksi **Google**.
+3. Valitse toinen vaihtoehdoista:
+   - **Gemini API key** ja liitä Google AI Studiosta luomasi avain; tai
+   - **Google AI Ultra plan** → **Sign in with Google (AI Ultra)**, jos käytät tilaukseen kuuluvaa kiintiötä.
+4. Aja komento `/models` ja valitse luettelosta `google/gemini-helium` (Gemini Helium).
+
+Valinta `/models`-komennolla koskee kyseistä istuntoa.
+
+#-
+
+### Oletusmallin asettaminen asetustiedostoon
+
+Jos haluat asettaa Gemini Heliumin oletusmalliksi uusiin istuntoihin, lisää `model`-kenttä globaaliin asetustiedostoon `~/.config/opencode/opencode.json` (tai projektikohtaiseen `opencode.json`-tiedostoon):
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "google/gemini-helium"
+}
+```
+
+OpenCode lataa asetustiedoston muutokset automaattisesti ilman uudelleenkäynnistystä.
+
 #- {id="Z1Q8J1eFMhYS"}
 
 ## Lähteet {id="7VZIV7lzAWZV"}
